@@ -18,7 +18,7 @@ mkdirSync(dirname(dbPath), { recursive: true });
 export const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
-console.log(`[plan_exe] database: ${dbPath}`);
+console.log(`[plan-exe] database: ${dbPath}`);
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS projects (

@@ -1,4 +1,4 @@
-# plan_exe — 项目 / 会话 Agent 终端系统
+# plan-exe — 项目 / 会话 Agent 终端系统
 
 前后端分离系统，用于管理多个本地项目，并在每个项目下开启独立的 Claude agent 会话。
 每个会话是一个独立的 `claude` 进程（在项目路径下运行），通过浏览器内嵌终端与其完整交互。
@@ -10,8 +10,8 @@
 前置：Node 18+（在 v22 验证）、已安装 `claude` CLI（`claude --version` 可用）、macOS 需 Xcode Command Line Tools。
 
 ```bash
-git clone https://github.com/zhaorongsheng/plan_exe.git
-cd plan_exe
+git clone https://github.com/zhaorongsheng/plan-exe.git
+cd plan-exe
 bin/start.sh          # 装依赖 → 构建前端 → 单端口启动
 ```
 
@@ -97,7 +97,7 @@ sessions(id, project_id→projects.id ON DELETE CASCADE,
 ### 2.7 目录结构
 
 ```
-plan_exe/
+plan-exe/
 ├── server/                      # 后端
 │   ├── src/
 │   │   ├── index.ts             # Express + HTTP + WS 启动
@@ -222,7 +222,7 @@ location /     { root /path/to/web/dist; try_files $uri /index.html; }
 ### 3.5 数据存储与备份
 
 - **位置**：默认 `data/app.db`（相对仓库根，路径基于源码目录定位，**与启动目录无关**）。SQLite WAL 模式下还有 `app.db-wal`、`app.db-shm` 两个附属文件。
-- **持久化**：项目、会话、标签等元数据都存在这里；**重启后端不会丢**。启动日志会打印实际数据库路径（`[plan_exe] database: ...`）。
+- **持久化**：项目、会话、标签等元数据都存在这里；**重启后端不会丢**。启动日志会打印实际数据库路径（`[plan-exe] database: ...`）。
 - **备份**：直接复制 `data/` 目录即可（建议连 `-wal`/`-shm` 一起复制，或复制前先正常停服）。
 - **⚠️ 注意**：`data/` 已被 `.gitignore`，不会进版本库。删除 `data/app.db*` 会永久丢失所有项目/会话数据且不可恢复——清理测试数据时请改用 `DB_PATH` 指向临时文件，切勿直接删默认库。
 

@@ -35,14 +35,14 @@ if (existsSync(webDist)) {
   app.get(/^\/(?!api\/|ws$).*/, (_req, res) => {
     res.sendFile(join(webDist, 'index.html'));
   });
-  console.log(`[plan_exe] serving web from ${webDist}`);
+  console.log(`[plan-exe] serving web from ${webDist}`);
 } else {
-  console.log('[plan_exe] web/dist 未构建；开发模式请访问 Vite 端口 (npm run dev → :5173)');
+  console.log('[plan-exe] web/dist 未构建；开发模式请访问 Vite 端口 (npm run dev → :5173)');
 }
 
 const server = createServer(app);
 attachWebSocket(server);
 
 server.listen(PORT, () => {
-  console.log(`[plan_exe] server listening on http://localhost:${PORT}`);
+  console.log(`[plan-exe] server listening on http://localhost:${PORT}`);
 });
