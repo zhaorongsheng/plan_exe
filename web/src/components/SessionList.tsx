@@ -6,6 +6,8 @@ interface Props {
   project: Project | null;
   selectedId: number | null;
   onSelect: (s: Session) => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
 const MODE_LABEL: Record<string, string> = {
@@ -14,7 +16,13 @@ const MODE_LABEL: Record<string, string> = {
   custom: '自定义',
 };
 
-export function SessionList({ project, selectedId, onSelect }: Props) {
+export function SessionList({
+  project,
+  selectedId,
+  onSelect,
+  collapsed,
+  onToggleCollapse,
+}: Props) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [showDialog, setShowDialog] = useState(false);
 
@@ -55,11 +63,29 @@ export function SessionList({ project, selectedId, onSelect }: Props) {
     await refresh();
   };
 
+  if (collapsed) {
+    return (
+      <div className="panel panel-sessions">
+        <div className="panel-collapsed">
+          <button className="btn-collapse" onClick={onToggleCollapse} title="展开会话栏">
+            »
+          </button>
+          <div className="panel-collapsed-label">会话</div>
+        </div>
+      </div>
+    );
+  }
+
   if (!project) {
     return (
       <div className="panel panel-sessions">
         <div className="panel-header">
-          <span>会话</span>
+          <span>
+            <button className="btn-collapse" onClick={onToggleCollapse} title="折叠会话栏">
+              «
+            </button>
+            会话
+          </span>
         </div>
         <div className="empty">请先选择左侧项目</div>
       </div>
@@ -69,7 +95,12 @@ export function SessionList({ project, selectedId, onSelect }: Props) {
   return (
     <div className="panel panel-sessions">
       <div className="panel-header">
-        <span>会话 · {project.name}</span>
+        <span>
+          <button className="btn-collapse" onClick={onToggleCollapse} title="折叠会话栏">
+            «
+          </button>
+          会话 · {project.name}
+        </span>
         <button className="btn-add" onClick={() => setShowDialog(true)}>
           + 新增
         </button>

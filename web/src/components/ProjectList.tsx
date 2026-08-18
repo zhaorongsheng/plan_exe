@@ -9,9 +9,18 @@ interface Props {
   selectedId: number | null;
   onSelect: (p: Project) => void;
   onChanged: () => Promise<void>;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export function ProjectList({ projects, selectedId, onSelect, onChanged }: Props) {
+export function ProjectList({
+  projects,
+  selectedId,
+  onSelect,
+  onChanged,
+  collapsed,
+  onToggleCollapse,
+}: Props) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [path, setPath] = useState('');
@@ -48,12 +57,26 @@ export function ProjectList({ projects, selectedId, onSelect, onChanged }: Props
 
   return (
     <div className="panel panel-projects">
-      <div className="panel-header">
-        <span>项目</span>
-        <button className="btn-add" onClick={() => setAdding((v) => !v)}>
-          {adding ? '取消' : '+ 新增'}
-        </button>
-      </div>
+      {collapsed ? (
+        <div className="panel-collapsed">
+          <button className="btn-collapse" onClick={onToggleCollapse} title="展开项目栏">
+            »
+          </button>
+          <div className="panel-collapsed-label">项目</div>
+        </div>
+      ) : (
+        <>
+          <div className="panel-header">
+            <span>
+              <button className="btn-collapse" onClick={onToggleCollapse} title="折叠项目栏">
+                «
+              </button>
+              项目
+            </span>
+            <button className="btn-add" onClick={() => setAdding((v) => !v)}>
+              {adding ? '取消' : '+ 新增'}
+            </button>
+          </div>
 
       {adding && (
         <div className="add-form">
@@ -129,6 +152,8 @@ export function ProjectList({ projects, selectedId, onSelect, onChanged }: Props
           </div>
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 }

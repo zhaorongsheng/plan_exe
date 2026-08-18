@@ -5,9 +5,11 @@ import type { Session } from '../api';
 
 interface Props {
   session: Session | null;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
 }
 
-export function Terminal({ session }: Props) {
+export function Terminal({ session, fullscreen, onToggleFullscreen }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [connState, setConnState] = useState<'connecting' | 'open' | 'closed'>('closed');
 
@@ -93,6 +95,13 @@ export function Terminal({ session }: Props) {
         <span className={`conn conn-${connState}`}>
           {connState === 'open' ? '● 已连接' : connState === 'connecting' ? '○ 连接中' : '○ 已断开'}
         </span>
+        <button
+          className="btn-fullscreen"
+          onClick={onToggleFullscreen}
+          title={fullscreen ? '恢复' : '全屏'}
+        >
+          {fullscreen ? '🗗 恢复' : '⛶ 全屏'}
+        </button>
       </div>
       <div className="terminal-host" ref={containerRef} />
     </div>

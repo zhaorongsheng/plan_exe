@@ -31,6 +31,13 @@ body {
   grid-template-columns: 260px 320px 1fr;
   height: 100vh;
   overflow: hidden;
+  transition: grid-template-columns 0.18s ease;
+}
+
+/* 全屏模式下隐藏被压成 0 宽的两栏，避免内容溢出 */
+.app.term-full .panel-projects,
+.app.term-full .panel-sessions {
+  display: none;
 }
 
 .panel {
@@ -39,11 +46,68 @@ body {
   border-right: 1px solid var(--border);
   background: var(--panel-bg);
   min-width: 0;
+  overflow: hidden;
 }
 
 .panel-terminal {
   border-right: none;
   background: #1e1e1e;
+}
+
+/* 折叠态：竖排窄条 */
+.panel-collapsed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  height: 100%;
+}
+.panel-collapsed-label {
+  writing-mode: vertical-rl;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: 2px;
+}
+.btn-collapse {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  line-height: 1;
+}
+.btn-collapse:hover {
+  background: #eef2f8;
+  color: var(--accent);
+}
+.panel-header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-fullscreen {
+  border: 1px solid #3a3a3a;
+  background: #2d2d2d;
+  color: #d4d4d4;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-fullscreen:hover {
+  background: #383838;
+  border-color: #555;
 }
 
 .panel-header {

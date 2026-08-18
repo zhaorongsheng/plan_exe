@@ -9,6 +9,11 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
+  // 折叠 / 全屏 布局状态
+  const [projCollapsed, setProjCollapsed] = useState(false);
+  const [sessCollapsed, setSessCollapsed] = useState(false);
+  const [termFull, setTermFull] = useState(false);
+
   const refreshProjects = useCallback(async () => {
     const list = await api.listProjects();
     setProjects(list);
@@ -28,20 +33,35 @@ export default function App() {
     setSelectedSession(null);
   }, [selectedProject?.id]);
 
+  const gridColumns = termFull
+    ? '1fr'
+    : `${projCollapsed ? '44px' : '260px'} ${sessCollapsed ? '44px' : '320px'} 1fr`;
+
   return (
-    <div className="app">
+    <div
+      className={`app ${termFull ? 'term-full' : ''}`}
+      style={{ gridTemplateColumns: gridColumns }}
+    >
       <ProjectList
         projects={projects}
         selectedId={selectedProject?.id ?? null}
         onSelect={setSelectedProject}
         onChanged={refreshProjects}
+        collapsed={projCollapsed}
+        onToggleCollapse={() => setProjCollapsed((v) => !v)}
       />
       <SessionList
         project={selectedProject}
         selectedId={selectedSession?.id ?? null}
         onSelect={setSelectedSession}
+        collapsed={sessCollapsed}
+        onToggleCollapse={() => setSessCollapsed((v) => !v)}
       />
-      <Terminal session={selectedSession} />
+      <Terminal
+        session={selectedSession}
+        fullscreen={termFull}
+        onToggleFullscreen={() => setTermFull((v) => !v)}
+      />
     </div>
   );
 }
