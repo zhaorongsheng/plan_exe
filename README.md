@@ -5,6 +5,22 @@
 
 ---
 
+## 克隆后快速开始
+
+前置：Node 18+（在 v22 验证）、已安装 `claude` CLI（`claude --version` 可用）、macOS 需 Xcode Command Line Tools。
+
+```bash
+git clone https://github.com/zhaorongsheng/plan_exe.git
+cd plan_exe
+bin/start.sh          # 装依赖 → 构建前端 → 单端口启动
+```
+
+就绪后打开 **http://localhost:3001**。停止用 `bin/stop.sh`。
+
+> 想改代码热更新用 `bin/dev.sh`（前端 :5173 / 后端 :3001）。更多方式见「三、安装与部署」。
+
+---
+
 ## 一、功能
 
 1. **项目管理** — 增删多个项目，每个项目绑定一个本地绝对路径（作为 agent 的工作目录 `cwd`）。可**改名**、添加**彩色标签**（同名标签自动同色，不同标签自动配不同色）。
