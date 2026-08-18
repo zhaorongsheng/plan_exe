@@ -34,6 +34,12 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     const ws = new WebSocket(`${proto}://${location.host}/ws?sessionId=${session.id}`);
     setConnState('connecting');
 
+    const sendInput = (data: string) => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'input', data }));
+      }
+    };
+
     const sendResize = () => {
       fit.fit();
       if (ws.readyState === WebSocket.OPEN) {
@@ -63,18 +69,55 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     ws.onclose = () => setConnState('closed');
     ws.onerror = () => setConnState('closed');
 
-    const disp = term.onData((data) => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'input', data }));
+    // ---- 输入与中文输入法(IME)处理 ----
+    // xterm 在 keydown 阶段对可打印字符用 e.key 发送，而中文标点此时报的是 ASCII 原始键，
+    // 真正提交的全角字符会被丢弃 → 输入中文符号变成英文。修复：
+    // 1) 可打印字符/IME 键交回浏览器（xterm 只保留控制键：回车/退格/方向/快捷键等）
+    // 2) 文本统一从 beforeinput 事件读取（携带浏览器/IME 最终提交的文本）转发
+    term.attachCustomKeyEventHandler((event) => {
+      if (event.type !== 'keydown') return true;
+      // IME 组合中或 keyCode=229：交回浏览器
+      if (event.isComposing || event.keyCode === 229) return false;
+      // 单个可打印字符（含空格）：交回浏览器，改由 beforeinput 转发
+      const isPrintable =
+        event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+      if (isPrintable) return false;
+      return true;
+    });
+
+    let composing = false; // 当前是否处于输入法组合
+    const host = containerRef.current;
+    const onCompositionStart = () => {
+      composing = true;
+    };
+    const onCompositionEnd = () => {
+      composing = false;
+    };
+    const onBeforeInput = (e: Event) => {
+      const ie = e as InputEvent;
+      // 只接管“直接插入文本”（含中文标点等 IME 直接提交）；组合过程交给 xterm 的 composition 处理
+      if (ie.inputType === 'insertText' && ie.data && !ie.isComposing && !composing) {
+        e.preventDefault();
+        sendInput(ie.data);
       }
+    };
+    host.addEventListener('compositionstart', onCompositionStart);
+    host.addEventListener('compositionend', onCompositionEnd);
+    host.addEventListener('beforeinput', onBeforeInput);
+
+    const disp = term.onData((data) => {
+      sendInput(data);
     });
 
     const ro = new ResizeObserver(() => sendResize());
-    ro.observe(containerRef.current);
+    ro.observe(host);
 
     return () => {
       ro.disconnect();
       disp.dispose();
+      host.removeEventListener('compositionstart', onCompositionStart);
+      host.removeEventListener('compositionend', onCompositionEnd);
+      host.removeEventListener('beforeinput', onBeforeInput);
       ws.close();
       term.dispose();
     };
