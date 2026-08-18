@@ -31,6 +31,12 @@ export function ProjectList({
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
 
+  // 标签分组的展开状态；默认折叠
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const isGroupCollapsed = (label: string) => collapsedGroups[label] ?? true;
+  const toggleGroup = (label: string) =>
+    setCollapsedGroups((prev) => ({ ...prev, [label]: !(prev[label] ?? true) }));
+
   const submit = async () => {
     setError('');
     if (!workspace) return;
@@ -177,18 +183,24 @@ export function ProjectList({
 
       <div className="list">
         {projects.length === 0 && <div className="empty">暂无项目</div>}
-        {groups.map((g) => (
-          <div key={g.label} className="project-group">
-            <div className="project-group-header">
-              {g.color && (
-                <span className="group-dot" style={{ background: g.color }} />
-              )}
-              <span className="group-label">{g.label}</span>
-              <span className="group-count">{g.items.length}</span>
+        {groups.map((g) => {
+          const closed = isGroupCollapsed(g.label);
+          return (
+            <div key={g.label} className="project-group">
+              <div
+                className="project-group-header"
+                onClick={() => toggleGroup(g.label)}
+                title={closed ? '展开' : '折叠'}
+              >
+                <span className="group-chevron">{closed ? '▸' : '▾'}</span>
+                {g.color && <span className="group-dot" style={{ background: g.color }} />}
+                <span className="group-label">{g.label}</span>
+                <span className="group-count">{g.items.length}</span>
+              </div>
+              {!closed && g.items.map(renderItem)}
             </div>
-            {g.items.map(renderItem)}
-          </div>
-        ))}
+          );
+        })}
       </div>
         </>
       )}
