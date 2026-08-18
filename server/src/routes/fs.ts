@@ -72,3 +72,47 @@ fsRouter.get('/list', (req, res) => {
 
   res.json({ path: target, parent, home: homedir(), entries, places: quickPlaces() });
 });
+
+/**
+ * 文件浏览（预览用）：返回指定路径下的文件与目录（含大小），供前端「预览项目文件」弹窗。
+ * GET /api/fs/browse?path=<绝对路径>
+ * 目录排前，其次按名称排序。隐藏以 . 开头的项。
+ */
+fsRouter.get('/browse', (req, res) => {
+  const raw = typeof req.query.path === 'string' && req.query.path ? req.query.path : homedir();
+  let target = raw;
+  try {
+    const st = statSync(target);
+    if (!st.isDirectory()) target = dirname(target);
+  } catch {
+    return res.status(400).json({ error: '路径不存在或无法访问' });
+  }
+
+  let entries: { name: string; path: string; isDir: boolean; size: number | null }[];
+  try {
+    entries = readdirSync(target, { withFileTypes: true })
+      .filter((d) => !d.name.startsWith('.'))
+      .map((d) => {
+        const full = join(target, d.name);
+        let isDir = d.isDirectory();
+        let size: number | null = null;
+        try {
+          const st = statSync(full);
+          isDir = st.isDirectory();
+          if (st.isFile()) size = st.size;
+        } catch {
+          /* ignore */
+        }
+        return { name: d.name, path: full, isDir, size };
+      })
+      .sort((a, b) => {
+        if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+  } catch {
+    return res.status(403).json({ error: '无法读取该目录（权限不足）' });
+  }
+
+  const root = parse(target).root;
+  res.json({ path: target, parent: target === root ? null : dirname(target), entries });
+});

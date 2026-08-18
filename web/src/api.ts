@@ -45,6 +45,19 @@ export interface DirListing {
   places: DirEntry[];
 }
 
+export interface FileEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  size: number | null;
+}
+
+export interface FileListing {
+  path: string;
+  parent: string | null;
+  entries: FileEntry[];
+}
+
 async function req<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
@@ -108,6 +121,9 @@ export const api = {
     const qs = params.toString();
     return req<DirListing>(`/api/fs/list${qs ? `?${qs}` : ''}`);
   },
+
+  browseDir: (path?: string) =>
+    req<FileListing>(`/api/fs/browse${path ? `?path=${encodeURIComponent(path)}` : ''}`),
 
   listSessions: (projectId: number) => req<Session[]>(`/api/projects/${projectId}/sessions`),
   createSession: (projectId: number, name: string, mode: string, extraArgs: string) =>

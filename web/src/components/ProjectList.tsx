@@ -3,6 +3,7 @@ import { api, type Project, type Workspace } from '../api';
 import { DirPicker } from './DirPicker';
 import { TagEditor } from './TagEditor';
 import { EditProjectDialog } from './EditProjectDialog';
+import { FilePreviewDialog } from './FilePreviewDialog';
 
 interface Props {
   workspace: Workspace | null;
@@ -30,6 +31,7 @@ export function ProjectList({
   const [error, setError] = useState('');
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
+  const [previewing, setPreviewing] = useState<Project | null>(null);
 
   // 标签分组的展开状态；默认折叠
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -62,6 +64,11 @@ export function ProjectList({
   const openEdit = (p: Project, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditing(p);
+  };
+
+  const openPreview = (p: Project, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPreviewing(p);
   };
 
   // 按主标签（项目的第一个标签，已按名称排序）分组，相同标签聚在一起；无标签归“未分类”置底。
@@ -108,6 +115,9 @@ export function ProjectList({
         </div>
       </div>
       <div className="project-actions">
+        <button className="btn-icon" onClick={(e) => openPreview(p, e)} title="预览文件">
+          🔍
+        </button>
         <button className="btn-icon" onClick={(e) => openEdit(p, e)} title="编辑">
           ✎
         </button>
@@ -179,6 +189,10 @@ export function ProjectList({
           onSaved={onChanged}
           onClose={() => setEditing(null)}
         />
+      )}
+
+      {previewing && (
+        <FilePreviewDialog project={previewing} onClose={() => setPreviewing(null)} />
       )}
 
       <div className="list">

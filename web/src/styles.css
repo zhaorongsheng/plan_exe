@@ -442,6 +442,82 @@ body {
   word-break: break-all;
 }
 
+/* 文件预览弹窗 */
+.file-preview {
+  width: 620px;
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+.fp-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fp-path {
+  flex: 1;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: Menlo, Monaco, monospace;
+  color: var(--text);
+  background: #fafbfc;
+}
+.fp-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+.fp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #eef0f3;
+  cursor: default;
+  font-size: 13px;
+}
+.fp-item:hover {
+  background: #eef4ff;
+}
+.fp-item.fp-copied {
+  background: #ecfdf5;
+}
+.fp-icon {
+  flex-shrink: 0;
+}
+.fp-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: Menlo, Monaco, monospace;
+}
+.fp-size {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+.fp-copied-flag {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #16a34a;
+  font-weight: 600;
+}
+.fp-copy {
+  flex-shrink: 0;
+}
+.fp-hint {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
 .add-form {
   padding: 12px 14px;
   display: flex;
