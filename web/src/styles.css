@@ -443,9 +443,11 @@ body {
 }
 
 /* 文件预览弹窗 */
-.file-preview {
-  width: 620px;
-  height: 520px;
+.modal.file-preview {
+  width: 930px;
+  height: 780px;
+  max-width: 96vw;
+  max-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
 }
@@ -593,6 +595,12 @@ body {
   flex-direction: column;
   gap: 14px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+/* 放大版弹窗（编辑项目等） */
+.modal.modal-lg {
+  width: 660px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
 }
 .modal-title {
   font-size: 16px;

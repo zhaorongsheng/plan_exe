@@ -31,7 +31,7 @@ export function EditProjectDialog({ project, onSaved, onClose }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal modal-lg" onClick={(e) => e.stopPropagation()}>
         <div className="modal-title">编辑项目</div>
 
         <label className="field">
