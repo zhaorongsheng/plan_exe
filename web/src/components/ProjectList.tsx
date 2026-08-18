@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { api, type Project } from '../api';
+import { api, type Project, type Workspace } from '../api';
 import { DirPicker } from './DirPicker';
 import { TagEditor } from './TagEditor';
 import { EditProjectDialog } from './EditProjectDialog';
 
 interface Props {
+  workspace: Workspace | null;
   projects: Project[];
   selectedId: number | null;
   onSelect: (p: Project) => void;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function ProjectList({
+  workspace,
   projects,
   selectedId,
   onSelect,
@@ -31,8 +33,9 @@ export function ProjectList({
 
   const submit = async () => {
     setError('');
+    if (!workspace) return;
     try {
-      await api.createProject(name.trim(), path.trim(), tags);
+      await api.createProjectInWorkspace(workspace.id, name.trim(), path.trim(), tags);
       setName('');
       setPath('');
       setTags([]);

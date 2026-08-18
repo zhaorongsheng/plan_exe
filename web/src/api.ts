@@ -1,3 +1,10 @@
+export interface Workspace {
+  id: number;
+  name: string;
+  created_at: string;
+  project_count: number;
+}
+
 export interface Tag {
   id: number;
   name: string;
@@ -9,6 +16,7 @@ export interface Project {
   id: number;
   name: string;
   path: string;
+  workspace_id: number | null;
   created_at: string;
   tags: Tag[];
 }
@@ -57,6 +65,27 @@ async function req<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  // 工作空间
+  listWorkspaces: () => req<Workspace[]>('/api/workspaces'),
+  createWorkspace: (name: string) =>
+    req<Workspace>('/api/workspaces', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+  updateWorkspace: (id: number, name: string) =>
+    req<Workspace>(`/api/workspaces/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    }),
+  deleteWorkspace: (id: number) => req<void>(`/api/workspaces/${id}`, { method: 'DELETE' }),
+  listWorkspaceProjects: (workspaceId: number) =>
+    req<Project[]>(`/api/workspaces/${workspaceId}/projects`),
+  createProjectInWorkspace: (workspaceId: number, name: string, path: string, tags: string[] = []) =>
+    req<Project>(`/api/workspaces/${workspaceId}/projects`, {
+      method: 'POST',
+      body: JSON.stringify({ name, path, tags }),
+    }),
+
   listProjects: () => req<Project[]>('/api/projects'),
   createProject: (name: string, path: string, tags: string[] = []) =>
     req<Project>('/api/projects', {

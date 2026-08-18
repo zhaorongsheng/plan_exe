@@ -12,9 +12,9 @@ projectsRouter.get('/', (_req, res) => {
   res.json(rows.map((p) => ({ ...p, tags: tagsForProject(p.id) })));
 });
 
-// 新增项目
+// 新增项目（向后兼容：未指定工作空间时归入默认工作空间）
 projectsRouter.post('/', (req, res) => {
-  const { name, path, tags } = req.body ?? {};
+  const { name, path, tags, workspace_id } = req.body ?? {};
   if (!name || !path) {
     return res.status(400).json({ error: 'name 与 path 必填' });
   }
@@ -26,9 +26,17 @@ projectsRouter.post('/', (req, res) => {
   } catch {
     return res.status(400).json({ error: '路径不存在或无法访问' });
   }
+  let wid: number | null =
+    workspace_id != null ? Number(workspace_id) : null;
+  if (!wid) {
+    const def = db.prepare('SELECT id FROM workspaces ORDER BY id LIMIT 1').get() as
+      | { id: number }
+      | undefined;
+    wid = def?.id ?? null;
+  }
   const info = db
-    .prepare('INSERT INTO projects (name, path) VALUES (?, ?)')
-    .run(String(name).trim(), String(path).trim());
+    .prepare('INSERT INTO projects (name, path, workspace_id) VALUES (?, ?, ?)')
+    .run(String(name).trim(), String(path).trim(), wid);
   const id = Number(info.lastInsertRowid);
   if (Array.isArray(tags)) setProjectTags(id, tags.map(String));
   const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(id) as ProjectRow;

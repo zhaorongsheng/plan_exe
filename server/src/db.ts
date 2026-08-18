@@ -21,10 +21,17 @@ db.pragma('foreign_keys = ON');
 console.log(`[plan-exe] database: ${dbPath}`);
 
 db.exec(`
+  CREATE TABLE IF NOT EXISTS workspaces (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
   CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     path TEXT NOT NULL,
+    workspace_id INTEGER REFERENCES workspaces(id) ON DELETE CASCADE,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -53,8 +60,33 @@ db.exec(`
   );
 `);
 
+// ---- 迁移：老库的 projects 表没有 workspace_id 列，补列并归入默认工作空间 ----
+{
+  const projCols = db.prepare('PRAGMA table_info(projects)').all() as { name: string }[];
+  if (!projCols.some((c) => c.name === 'workspace_id')) {
+    db.exec('ALTER TABLE projects ADD COLUMN workspace_id INTEGER REFERENCES workspaces(id) ON DELETE CASCADE');
+  }
+  // 保证至少有一个工作空间，并将无归属项目归入默认工作空间
+  const wsCount = db.prepare('SELECT COUNT(*) AS n FROM workspaces').get() as { n: number };
+  if (wsCount.n === 0) {
+    db.prepare(`INSERT INTO workspaces (name) VALUES ('默认工作空间')`).run();
+  }
+  const def = db.prepare('SELECT id FROM workspaces ORDER BY id LIMIT 1').get() as
+    | { id: number }
+    | undefined;
+  if (def) {
+    db.prepare('UPDATE projects SET workspace_id = ? WHERE workspace_id IS NULL').run(def.id);
+  }
+}
+
 // 后端重启后内存中的 pty 全部丢失，将残留的 running 状态重置为 stopped
 db.prepare(`UPDATE sessions SET status = 'stopped' WHERE status = 'running'`).run();
+
+export interface WorkspaceRow {
+  id: number;
+  name: string;
+  created_at: string;
+}
 
 export interface TagRow {
   id: number;
@@ -67,6 +99,7 @@ export interface ProjectRow {
   id: number;
   name: string;
   path: string;
+  workspace_id: number | null;
   created_at: string;
 }
 

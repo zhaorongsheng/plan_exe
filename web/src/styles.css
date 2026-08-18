@@ -26,10 +26,60 @@ body {
   background: var(--bg);
 }
 
+/* 整体外壳：顶部工作空间栏 + 下方三栏布局 */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.ws-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1f2430;
+  color: #d4d4d4;
+  flex-shrink: 0;
+}
+.ws-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9aa4b2;
+  white-space: nowrap;
+}
+.ws-select {
+  max-width: 260px;
+  padding: 5px 8px;
+  border: 1px solid #3a4354;
+  border-radius: 6px;
+  background: #2a3242;
+  color: #e5e7eb;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ws-bar .btn-add {
+  background: #2563eb;
+}
+.ws-bar .btn-icon {
+  color: #9aa4b2;
+}
+.ws-bar .btn-icon:hover {
+  color: #fff;
+}
+.ws-bar .btn-del {
+  color: #9aa4b2;
+}
+.ws-bar .btn-del:hover {
+  color: #f87171;
+}
+
 .app {
   display: grid;
   grid-template-columns: 260px 320px 1fr;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   transition: grid-template-columns 0.18s ease;
 }

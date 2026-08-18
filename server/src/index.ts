@@ -9,6 +9,7 @@ import { db } from './db.js';
 import { projectsRouter } from './routes/projects.js';
 import { sessionsRouter } from './routes/sessions.js';
 import { fsRouter } from './routes/fs.js';
+import { workspacesRouter } from './routes/workspaces.js';
 import { attachWebSocket } from './ws.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,7 @@ app.get('/api/tags', (_req, res) => {
 app.use('/api/projects', projectsRouter);
 app.use('/api/sessions', sessionsRouter);
 app.use('/api/fs', fsRouter);
+app.use('/api/workspaces', workspacesRouter);
 
 // 若前端已构建（web/dist 存在），后端一并托管静态页面，单端口即可访问。
 const webDist = join(__dirname, '..', '..', 'web', 'dist');
