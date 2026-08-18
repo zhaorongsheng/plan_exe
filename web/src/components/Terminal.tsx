@@ -75,13 +75,20 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     // 1) 可打印字符/IME 键交回浏览器（xterm 只保留控制键：回车/退格/方向/快捷键等）
     // 2) 文本统一从 beforeinput 事件读取（携带浏览器/IME 最终提交的文本）转发
     term.attachCustomKeyEventHandler((event) => {
-      if (event.type !== 'keydown') return true;
-      // IME 组合中或 keyCode=229：交回浏览器
-      if (event.isComposing || event.keyCode === 229) return false;
-      // 单个可打印字符（含空格）：交回浏览器，改由 beforeinput 转发
-      const isPrintable =
-        event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (isPrintable) return false;
+      if (event.type === 'keydown') {
+        // IME 组合中或 keyCode=229：交回浏览器
+        if (event.isComposing || event.keyCode === 229) return false;
+        // 单个可打印字符（含空格）：交回浏览器，改由 beforeinput 转发
+        const isPrintable =
+          event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+        if (isPrintable) return false;
+      } else if (event.type === 'keypress') {
+        // keypress 是 xterm 发送可打印字符的另一入口；同样交回浏览器，避免与 beforeinput 双发
+        // （Enter/Backspace 等已在 keydown 由 xterm 处理并置 _keyDownHandled，不会走到这里）
+        if (event.charCode > 0 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          return false;
+        }
+      }
       return true;
     });
 
