@@ -25,6 +25,7 @@ export function SessionList({
 }: Props) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [showDialog, setShowDialog] = useState(false);
+  const [editing, setEditing] = useState<Session | null>(null);
 
   const refresh = useCallback(async () => {
     if (!project) {
@@ -61,6 +62,10 @@ export function SessionList({
     if (!confirm('删除该会话并终止其进程？')) return;
     await api.deleteSession(s.id);
     await refresh();
+  };
+  const openEdit = (s: Session, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditing(s);
   };
 
   if (collapsed) {
@@ -133,7 +138,10 @@ export function SessionList({
                   启动
                 </button>
               )}
-              <button className="btn-del" onClick={(e) => remove(s, e)}>
+              <button className="btn-icon" onClick={(e) => openEdit(s, e)} title="编辑">
+                ✎
+              </button>
+              <button className="btn-del" onClick={(e) => remove(s, e)} title="删除">
                 ×
               </button>
             </div>
@@ -144,8 +152,16 @@ export function SessionList({
       {showDialog && (
         <NewSessionDialog
           projectId={project.id}
-          onCreated={refresh}
+          onDone={refresh}
           onClose={() => setShowDialog(false)}
+        />
+      )}
+      {editing && (
+        <NewSessionDialog
+          projectId={project.id}
+          session={editing}
+          onDone={refresh}
+          onClose={() => setEditing(null)}
         />
       )}
     </div>

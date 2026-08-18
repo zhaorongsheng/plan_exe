@@ -86,6 +86,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ name, mode, extraArgs }),
     }),
+  updateSession: (
+    id: number,
+    patch: { name?: string; mode?: string; extraArgs?: string },
+  ) =>
+    req<Session>(`/api/sessions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
   startSession: (id: number, cols: number, rows: number) =>
     req<{ ok: boolean }>(`/api/sessions/${id}/start`, {
       method: 'POST',

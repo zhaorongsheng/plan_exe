@@ -426,6 +426,15 @@ body {
   font-size: 12px;
 }
 
+.hint {
+  color: var(--text-sub);
+  font-size: 12px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;

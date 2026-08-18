@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { api, type Session } from '../api';
 
 interface Props {
   projectId: number;
-  onCreated: () => void;
+  session?: Session; // 传入则为编辑模式
+  onDone: () => void;
   onClose: () => void;
 }
 
@@ -13,10 +14,13 @@ const MODES: { value: string; label: string; base: string }[] = [
   { value: 'custom', label: '自定义参数', base: 'claude' },
 ];
 
-export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
-  const [name, setName] = useState('');
-  const [mode, setMode] = useState('default');
-  const [extraArgs, setExtraArgs] = useState('');
+export function NewSessionDialog({ projectId, session, onDone, onClose }: Props) {
+  const isEdit = !!session;
+  const running = session?.status === 'running';
+
+  const [name, setName] = useState(session?.name ?? '');
+  const [mode, setMode] = useState<string>(session?.mode ?? 'default');
+  const [extraArgs, setExtraArgs] = useState(session?.extra_args ?? '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,8 +31,16 @@ export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
     setError('');
     setSubmitting(true);
     try {
-      await api.createSession(projectId, name.trim(), mode, extraArgs.trim());
-      onCreated();
+      if (isEdit) {
+        await api.updateSession(session!.id, {
+          name: name.trim(),
+          mode,
+          extraArgs: extraArgs.trim(),
+        });
+      } else {
+        await api.createSession(projectId, name.trim(), mode, extraArgs.trim());
+      }
+      onDone();
       onClose();
     } catch (e) {
       setError((e as Error).message);
@@ -40,16 +52,24 @@ export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">新增会话</div>
+        <div className="modal-title">{isEdit ? '编辑会话' : '新增会话'}</div>
 
         <label className="field">
           <span>会话名称</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="如：修复登录 bug" />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="如：修复登录 bug"
+          />
         </label>
 
         <label className="field">
-          <span>启动模式</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value)}>
+          <span>启动模式{running && '（运行中不可改，请先停止）'}</span>
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value)}
+            disabled={running}
+          >
             {MODES.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
@@ -64,6 +84,7 @@ export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
             value={extraArgs}
             onChange={(e) => setExtraArgs(e.target.value)}
             placeholder="如：--model claude-opus-4-8"
+            disabled={running}
           />
         </label>
 
@@ -72,6 +93,9 @@ export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
           <code>{preview}</code>
         </div>
 
+        {isEdit && running && (
+          <div className="hint">运行中的会话仅可改名称；启动模式与参数需停止后才能修改。</div>
+        )}
         {error && <div className="error">{error}</div>}
 
         <div className="modal-actions">
@@ -79,7 +103,7 @@ export function NewSessionDialog({ projectId, onCreated, onClose }: Props) {
             取消
           </button>
           <button className="btn-primary" onClick={submit} disabled={!name || submitting}>
-            创建
+            {isEdit ? '保存' : '创建'}
           </button>
         </div>
       </div>
