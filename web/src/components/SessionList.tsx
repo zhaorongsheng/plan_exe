@@ -8,6 +8,7 @@ interface Props {
   onSelect: (s: Session) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  onStarted: () => void;
 }
 
 const MODE_LABEL: Record<string, string> = {
@@ -22,6 +23,7 @@ export function SessionList({
   onSelect,
   collapsed,
   onToggleCollapse,
+  onStarted,
 }: Props) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [showDialog, setShowDialog] = useState(false);
@@ -49,8 +51,13 @@ export function SessionList({
 
   const start = async (s: Session, e: React.MouseEvent) => {
     e.stopPropagation();
-    await api.startSession(s.id, 80, 24);
-    await refresh();
+    try {
+      await api.startSession(s.id, 80, 24);
+      await refresh();
+      onStarted(); // 通知终端重建 WS 附着到新进程
+    } catch (err) {
+      console.error(err);
+    }
   };
   const stop = async (s: Session, e: React.MouseEvent) => {
     e.stopPropagation();

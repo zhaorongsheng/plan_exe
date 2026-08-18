@@ -7,9 +7,10 @@ interface Props {
   session: Session | null;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
+  restartTick: number;
 }
 
-export function Terminal({ session, fullscreen, onToggleFullscreen }: Props) {
+export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [connState, setConnState] = useState<'connecting' | 'open' | 'closed'>('closed');
 
@@ -77,7 +78,8 @@ export function Terminal({ session, fullscreen, onToggleFullscreen }: Props) {
       ws.close();
       term.dispose();
     };
-  }, [session?.id]);
+    // restartTick：会话“启动”后重建 WS 附着到新进程
+  }, [session?.id, restartTick]);
 
   if (!session) {
     return (

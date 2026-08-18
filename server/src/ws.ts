@@ -56,6 +56,11 @@ export function attachWebSocket(server: Server): void {
       onData: (data) => send({ type: 'output', data }),
       onExit: (code) => {
         send({ type: 'exit', code });
+        // 进程退出后，本连接订阅的 pty 已销毁；关闭连接让前端显示“已断开”，
+        // 并让前端在下次“启动”时重新建立 WS 附着到新进程。
+        setTimeout(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.close();
+        }, 50);
       },
     });
 

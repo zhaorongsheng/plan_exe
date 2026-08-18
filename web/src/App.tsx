@@ -14,6 +14,9 @@ export default function App() {
   const [sessCollapsed, setSessCollapsed] = useState(false);
   const [termFull, setTermFull] = useState(false);
 
+  // 会话“启动”后自增，通知终端重建 WS 附着到新进程
+  const [restartTick, setRestartTick] = useState(0);
+
   const refreshProjects = useCallback(async () => {
     const list = await api.listProjects();
     setProjects(list);
@@ -56,11 +59,13 @@ export default function App() {
         onSelect={setSelectedSession}
         collapsed={sessCollapsed}
         onToggleCollapse={() => setSessCollapsed((v) => !v)}
+        onStarted={() => setRestartTick((t) => t + 1)}
       />
       <Terminal
         session={selectedSession}
         fullscreen={termFull}
         onToggleFullscreen={() => setTermFull((v) => !v)}
+        restartTick={restartTick}
       />
     </div>
   );
