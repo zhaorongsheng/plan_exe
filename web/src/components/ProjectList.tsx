@@ -55,6 +55,60 @@ export function ProjectList({
     setEditing(p);
   };
 
+  // 按主标签（项目的第一个标签，已按名称排序）分组，相同标签聚在一起；无标签归“未分类”置底。
+  const groups = (() => {
+    const map = new Map<string, { label: string; color: string | null; items: Project[] }>();
+    for (const p of projects) {
+      const tag = p.tags[0];
+      const key = tag ? `t:${tag.name}` : '__none__';
+      if (!map.has(key)) {
+        map.set(key, {
+          label: tag ? tag.name : '未分类',
+          color: tag ? tag.color : null,
+          items: [],
+        });
+      }
+      map.get(key)!.items.push(p);
+    }
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.color === null) return 1; // 未分类置底
+      if (b.color === null) return -1;
+      return a.label.localeCompare(b.label);
+    });
+  })();
+
+  const renderItem = (p: Project) => (
+    <div
+      key={p.id}
+      className={`list-item ${p.id === selectedId ? 'active' : ''}`}
+      onClick={() => onSelect(p)}
+    >
+      <div className="list-item-main">
+        <div className="list-item-title">{p.name}</div>
+        {p.tags.length > 0 && (
+          <div className="list-item-tags">
+            {p.tags.map((t) => (
+              <span key={t.id} className="tag-chip sm" style={{ background: t.color }}>
+                {t.name}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="list-item-sub" title={p.path}>
+          {p.path}
+        </div>
+      </div>
+      <div className="project-actions">
+        <button className="btn-icon" onClick={(e) => openEdit(p, e)} title="编辑">
+          ✎
+        </button>
+        <button className="btn-del" onClick={(e) => remove(p.id, e)} title="删除">
+          ×
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="panel panel-projects">
       {collapsed ? (
@@ -120,35 +174,16 @@ export function ProjectList({
 
       <div className="list">
         {projects.length === 0 && <div className="empty">暂无项目</div>}
-        {projects.map((p) => (
-          <div
-            key={p.id}
-            className={`list-item ${p.id === selectedId ? 'active' : ''}`}
-            onClick={() => onSelect(p)}
-          >
-            <div className="list-item-main">
-              <div className="list-item-title">{p.name}</div>
-              {p.tags.length > 0 && (
-                <div className="list-item-tags">
-                  {p.tags.map((t) => (
-                    <span key={t.id} className="tag-chip sm" style={{ background: t.color }}>
-                      {t.name}
-                    </span>
-                  ))}
-                </div>
+        {groups.map((g) => (
+          <div key={g.label} className="project-group">
+            <div className="project-group-header">
+              {g.color && (
+                <span className="group-dot" style={{ background: g.color }} />
               )}
-              <div className="list-item-sub" title={p.path}>
-                {p.path}
-              </div>
+              <span className="group-label">{g.label}</span>
+              <span className="group-count">{g.items.length}</span>
             </div>
-            <div className="project-actions">
-              <button className="btn-icon" onClick={(e) => openEdit(p, e)} title="编辑">
-                ✎
-              </button>
-              <button className="btn-del" onClick={(e) => remove(p.id, e)} title="删除">
-                ×
-              </button>
-            </div>
+            {g.items.map(renderItem)}
           </div>
         ))}
       </div>
