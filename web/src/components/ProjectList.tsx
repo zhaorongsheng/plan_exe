@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import { api, type Project } from '../api';
+import { DirPicker } from './DirPicker';
+import { TagEditor } from './TagEditor';
+import { EditProjectDialog } from './EditProjectDialog';
+
+interface Props {
+  projects: Project[];
+  selectedId: number | null;
+  onSelect: (p: Project) => void;
+  onChanged: () => Promise<void>;
+}
+
+export function ProjectList({ projects, selectedId, onSelect, onChanged }: Props) {
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [path, setPath] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [editing, setEditing] = useState<Project | null>(null);
+
+  const submit = async () => {
+    setError('');
+    try {
+      await api.createProject(name.trim(), path.trim(), tags);
+      setName('');
+      setPath('');
+      setTags([]);
+      setAdding(false);
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const remove = async (id: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm('删除该项目及其所有会话？')) return;
+    await api.deleteProject(id);
+    await onChanged();
+  };
+
+  const openEdit = (p: Project, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditing(p);
+  };
+
+  return (
+    <div className="panel panel-projects">
+      <div className="panel-header">
+        <span>项目</span>
+        <button className="btn-add" onClick={() => setAdding((v) => !v)}>
+          {adding ? '取消' : '+ 新增'}
+        </button>
+      </div>
+
+      {adding && (
+        <div className="add-form">
+          <input placeholder="项目名称" value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            placeholder="本地绝对路径 /Users/..."
+            value={path}
+            onChange={(e) => setPath(e.target.value)}
+          />
+          <button className="btn-secondary btn-browse" onClick={() => setPicking(true)}>
+            📁 浏览选择目录
+          </button>
+          <div className="add-form-label">标签（可选）</div>
+          <TagEditor value={tags} onChange={setTags} />
+          {error && <div className="error">{error}</div>}
+          <button className="btn-primary" onClick={submit} disabled={!name || !path}>
+            创建
+          </button>
+        </div>
+      )}
+
+      {picking && (
+        <DirPicker
+          initialPath={path || undefined}
+          onPick={(p) => {
+            setPath(p);
+            setName((n) => n || p.split('/').filter(Boolean).pop() || n);
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
+
+      {editing && (
+        <EditProjectDialog
+          project={editing}
+          onSaved={onChanged}
+          onClose={() => setEditing(null)}
+        />
+      )}
+
+      <div className="list">
+        {projects.length === 0 && <div className="empty">暂无项目</div>}
+        {projects.map((p) => (
+          <div
+            key={p.id}
+            className={`list-item ${p.id === selectedId ? 'active' : ''}`}
+            onClick={() => onSelect(p)}
+          >
+            <div className="list-item-main">
+              <div className="list-item-title">{p.name}</div>
+              {p.tags.length > 0 && (
+                <div className="list-item-tags">
+                  {p.tags.map((t) => (
+                    <span key={t.id} className="tag-chip sm" style={{ background: t.color }}>
+                      {t.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="list-item-sub" title={p.path}>
+                {p.path}
+              </div>
+            </div>
+            <div className="project-actions">
+              <button className="btn-icon" onClick={(e) => openEdit(p, e)} title="编辑">
+                ✎
+              </button>
+              <button className="btn-del" onClick={(e) => remove(p.id, e)} title="删除">
+                ×
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
