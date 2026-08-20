@@ -91,19 +91,19 @@ projectsRouter.post('/:id/sessions', (req, res) => {
     | undefined;
   if (!project) return res.status(404).json({ error: '项目不存在' });
 
-  const { name, mode = 'default', extraArgs = '' } = req.body ?? {};
+  const { name, mode = 'default', extraArgs = '', agent = 'claude' } = req.body ?? {};
   if (!name) return res.status(400).json({ error: 'name 必填' });
   const validModes = ['default', 'skip-permissions', 'custom'];
   if (!validModes.includes(mode)) {
     return res.status(400).json({ error: '非法的 mode' });
   }
 
-  const { display } = ptyManager.buildArgs(mode, extraArgs);
+  const { display } = ptyManager.buildArgs(agent, mode, extraArgs);
   const info = db
     .prepare(
-      'INSERT INTO sessions (project_id, name, mode, extra_args, command, status) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO sessions (project_id, name, mode, extra_args, command, status, agent) VALUES (?, ?, ?, ?, ?, ?, ?)',
     )
-    .run(projectId, String(name).trim(), mode, String(extraArgs), display, 'stopped');
+    .run(projectId, String(name).trim(), mode, String(extraArgs), display, 'stopped', agent);
   const row = db.prepare('SELECT * FROM sessions WHERE id = ?').get(info.lastInsertRowid);
   res.status(201).json(row);
 });

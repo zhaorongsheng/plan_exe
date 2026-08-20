@@ -29,6 +29,8 @@ export interface Session {
   extra_args: string;
   command: string;
   status: 'stopped' | 'running' | 'exited';
+  agent: string;
+  agent_session_id: string | null;
   created_at: string;
 }
 

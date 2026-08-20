@@ -130,6 +130,11 @@ export function SessionList({
               <div className="list-item-title">
                 <span className={`dot dot-${s.status}`} />
                 {s.name}
+                {s.agent_session_id && (
+                  <span className="resume-badge" title={`恢复会话 ${s.agent_session_id}`}>
+                    ↻ 恢复
+                  </span>
+                )}
               </div>
               <div className="list-item-sub" title={s.command}>
                 [{MODE_LABEL[s.mode] ?? s.mode}] {s.command}

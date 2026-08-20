@@ -79,6 +79,17 @@ db.exec(`
   }
 }
 
+// ---- 迁移：sessions 加 agent（使用的 agent CLI，默认 claude）与 agent_session_id（对应会话标识，用于自动恢复）----
+{
+  const sessCols = db.prepare('PRAGMA table_info(sessions)').all() as { name: string }[];
+  if (!sessCols.some((c) => c.name === 'agent')) {
+    db.exec("ALTER TABLE sessions ADD COLUMN agent TEXT NOT NULL DEFAULT 'claude'");
+  }
+  if (!sessCols.some((c) => c.name === 'agent_session_id')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN agent_session_id TEXT');
+  }
+}
+
 // 后端重启后内存中的 pty 全部丢失，将残留的 running 状态重置为 stopped
 db.prepare(`UPDATE sessions SET status = 'stopped' WHERE status = 'running'`).run();
 
@@ -111,5 +122,7 @@ export interface SessionRow {
   extra_args: string;
   command: string;
   status: string;
+  agent: string;
+  agent_session_id: string | null;
   created_at: string;
 }

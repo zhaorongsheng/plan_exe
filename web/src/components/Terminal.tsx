@@ -143,6 +143,11 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     <div className="panel panel-terminal">
       <div className="terminal-bar">
         <span className="terminal-title">{session.name}</span>
+        {session.agent_session_id && (
+          <span className="resume-badge" title={`恢复会话 ${session.agent_session_id}`}>
+            ↻ 恢复
+          </span>
+        )}
         <code className="terminal-cmd">{session.command}</code>
         <span className={`conn conn-${connState}`}>
           {connState === 'open' ? '● 已连接' : connState === 'connecting' ? '○ 连接中' : '○ 已断开'}

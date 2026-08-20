@@ -248,6 +248,25 @@ body {
   background: #d97706;
 }
 
+.resume-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7c3aed;
+  background: #f3e8ff;
+  border: 1px solid #d8b4fe;
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.terminal-bar .resume-badge {
+  color: #c4b5fd;
+  background: #3b2f5e;
+  border-color: #6d28d9;
+}
+
 .session-actions {
   display: flex;
   align-items: center;

@@ -38,7 +38,11 @@ sessionsRouter.patch('/:id', (req, res) => {
     return res.status(400).json({ error: '非法的 mode' });
   }
   const newExtra = extraArgs !== undefined ? String(extraArgs) : session.extra_args;
-  const { display } = ptyManager.buildArgs(newMode as ptyManager.Mode, newExtra);
+  const { display } = ptyManager.buildArgs(
+    session.agent,
+    newMode as ptyManager.Mode,
+    newExtra,
+  );
 
   db.prepare(
     'UPDATE sessions SET name = ?, mode = ?, extra_args = ?, command = ? WHERE id = ?',
