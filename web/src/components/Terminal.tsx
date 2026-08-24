@@ -18,7 +18,7 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     if (!session || !containerRef.current) return;
 
     const term = new XTerm({
-      cursorBlink: true,
+      cursorBlink: false, // 关闭光标闪烁：避免底部光标格每 500ms 重绘，与选择叠加导致底部区域跳动
       fontSize: 13,
       fontFamily: 'Menlo, Monaco, "Courier New", monospace',
       theme: { background: '#1e1e1e', foreground: '#d4d4d4' },
@@ -27,6 +27,15 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(containerRef.current);
+
+    // 选择结束后强制整屏重绘：消除陈旧帧/坐标不一致，避免“内容右移、原来位置重绘”
+    const selDisp = term.onSelectionChange(() => {
+      try {
+        term.refresh(0, term.rows - 1);
+      } catch {
+        /* ignore */
+      }
+    });
 
     // 建立 WebSocket，同源经 Vite 代理到后端
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -137,6 +146,7 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
 
     return () => {
       ro.disconnect();
+      selDisp.dispose();
       disp.dispose();
       host.removeEventListener('compositionstart', onCompositionStart);
       host.removeEventListener('compositionend', onCompositionEnd);
