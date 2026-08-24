@@ -27,12 +27,28 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(containerRef.current);
-    fit.fit();
 
     // 建立 WebSocket，同源经 Vite 代理到后端
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws?sessionId=${session.id}`);
     setConnState('connecting');
+
+    // fit 延迟到布局稳定后执行（切换会话/重挂载时容器尺寸可能尚未就绪，立即 fit 会算偏导致底部截断）
+    const fitNow = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          try {
+            fit.fit();
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows }));
+            }
+          } catch {
+            /* ignore */
+          }
+        });
+      });
+    };
+    fitNow();
 
     const sendInput = (data: string) => {
       if (ws.readyState === WebSocket.OPEN) {

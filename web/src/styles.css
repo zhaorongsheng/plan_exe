@@ -678,6 +678,7 @@ body {
 }
 .terminal-cmd {
   flex: 1;
+  min-width: 0; /* 确保超长命令省略号而不是撑破/换行导致高度变化 */
   color: #6a9955;
   font-size: 12px;
   font-family: Menlo, Monaco, monospace;
@@ -700,6 +701,7 @@ body {
 }
 .terminal-host {
   flex: 1;
+  min-height: 0; /* 允许收缩，防止高内容把容器撑破导致底部截断 */
   padding: 6px;
   overflow: hidden;
 }
