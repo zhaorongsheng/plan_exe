@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
+import { WebglAddon } from '@xterm/addon-webgl';
 import type { Session } from '../api';
 
 interface Props {
@@ -28,14 +29,15 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
     term.loadAddon(fit);
     term.open(containerRef.current);
 
-    // 选择结束后强制整屏重绘：消除陈旧帧/坐标不一致，避免“内容右移、原来位置重绘”
-    const selDisp = term.onSelectionChange(() => {
-      try {
-        term.refresh(0, term.rows - 1);
-      } catch {
-        /* ignore */
-      }
-    });
+    // 优先使用 WebGL 渲染器：默认的 DOM 渲染器在鼠标选中时局部重绘不完整，
+    // 产生字符重影/残留与错位（见用户反馈）。WebGL 渲染器能干净地处理选中重绘。
+    let webgl: WebglAddon | null = null;
+    try {
+      webgl = new WebglAddon();
+      term.loadAddon(webgl);
+    } catch {
+      webgl = null; // WebGL 不可用时降级为默认渲染器
+    }
 
     // 建立 WebSocket，同源经 Vite 代理到后端
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -146,7 +148,7 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
 
     return () => {
       ro.disconnect();
-      selDisp.dispose();
+      webgl?.dispose();
       disp.dispose();
       host.removeEventListener('compositionstart', onCompositionStart);
       host.removeEventListener('compositionend', onCompositionEnd);
