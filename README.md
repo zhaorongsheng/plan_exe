@@ -15,7 +15,7 @@ cd plan-exe
 bin/start.sh          # 装依赖 → 构建前端 → 单端口启动
 ```
 
-就绪后打开 **http://localhost:3001**。停止用 `bin/stop.sh`。
+就绪后打开 **http://localhost:3001**。停止用 `bin/stop.sh`，重启用 `bin/restart.sh`。
 
 > 想改代码热更新用 `bin/dev.sh`（前端 :5173 / 后端 :3001）。更多方式见「三、安装与部署」。
 
@@ -160,6 +160,7 @@ plan-exe/
 ```bash
 bin/start.sh    # 一键启动（单端口模式）；就绪后打印访问地址 http://localhost:3001
 bin/stop.sh     # 一键停止（终止后端及其派生的 agent 子进程）
+bin/restart.sh  # 一键重启（停止后重新构建并启动）
 bin/dev.sh      # 开发模式：同时起后端(:3001)+前端(:5173)，Ctrl-C 一并退出
 ```
 
