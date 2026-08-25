@@ -126,15 +126,23 @@ export function WorkspaceBar({
       {openSessions.length > 0 && (
         <div className="ws-tabs">
           {openSessions.map((s) => {
-            const projName = projects.find((p) => p.id === s.project_id)?.name;
+            const proj = projects.find((p) => p.id === s.project_id);
+            // 小圆点颜色跟随所属项目的（主）标签颜色；项目无标签时回退为灰色
+            const tagColor = proj?.tags?.[0]?.color;
+            const tagName = proj?.tags?.[0]?.name;
+            const titleParts = [s.name];
+            if (proj) titleParts.push(`（${proj.name}${tagName ? ` · ${tagName}` : ''}）`);
             return (
               <div
                 key={s.id}
                 className={`ws-tab ${s.id === activeSessionId ? 'active' : ''}`}
                 onClick={() => onSelectSession(s)}
-                title={projName ? `${s.name}（${projName}）` : s.name}
+                title={titleParts.join('')}
               >
-                <span className={`dot dot-${s.status}`} />
+                <span
+                  className="dot"
+                  style={{ background: tagColor ?? '#9ca3af' }}
+                />
                 <span className="ws-tab-name">{s.name}</span>
                 <button
                   className="ws-tab-close"
