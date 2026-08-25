@@ -75,6 +75,73 @@ body {
   color: #f87171;
 }
 
+/* 已打开会话 tab */
+.ws-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid #3a4354;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+}
+.ws-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+.ws-tabs::-webkit-scrollbar-thumb {
+  background: #4a5364;
+  border-radius: 2px;
+}
+.ws-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 160px; /* 固定宽度 */
+  flex: 0 0 160px;
+  padding: 5px 8px;
+  border-radius: 6px 6px 0 0;
+  background: #2a3242;
+  color: #b6bfcc;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: none;
+  user-select: none;
+}
+.ws-tab:hover {
+  background: #343d50;
+  color: #e5e7eb;
+}
+.ws-tab.active {
+  background: #1e1e1e;
+  color: #fff;
+  border-color: #3a4354;
+}
+.ws-tab-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 名称过长省略 */
+}
+.ws-tab-close {
+  border: none;
+  background: transparent;
+  color: #8a94a6;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.ws-tab-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
 .app {
   display: grid;
   grid-template-columns: 260px 320px 1fr;
