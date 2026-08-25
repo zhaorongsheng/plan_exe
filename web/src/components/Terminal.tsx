@@ -31,12 +31,21 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
 
     // 优先使用 WebGL 渲染器：默认的 DOM 渲染器在鼠标选中时局部重绘不完整，
     // 产生字符重影/残留与错位（见用户反馈）。WebGL 渲染器能干净地处理选中重绘。
-    let webgl: WebglAddon | null = null;
+    // 注意：不要手动 dispose 该 addon —— term.dispose() 会统一释放已加载的 addon，
+    // 手动再 dispose 一次会触发二次释放（读取 undefined._isDisposed）导致页面崩溃。
     try {
-      webgl = new WebglAddon();
+      const webgl = new WebglAddon();
+      // WebGL 上下文丢失时（如 GPU 资源回收）自动摘除，回退到默认渲染器
+      webgl.onContextLoss(() => {
+        try {
+          webgl.dispose();
+        } catch {
+          /* ignore */
+        }
+      });
       term.loadAddon(webgl);
     } catch {
-      webgl = null; // WebGL 不可用时降级为默认渲染器
+      /* WebGL 不可用时降级为默认渲染器 */
     }
 
     // 建立 WebSocket，同源经 Vite 代理到后端
@@ -148,13 +157,19 @@ export function Terminal({ session, fullscreen, onToggleFullscreen, restartTick 
 
     return () => {
       ro.disconnect();
-      webgl?.dispose();
       disp.dispose();
       host.removeEventListener('compositionstart', onCompositionStart);
       host.removeEventListener('compositionend', onCompositionEnd);
       host.removeEventListener('beforeinput', onBeforeInput);
       ws.close();
-      term.dispose();
+      // 统一释放终端及其已加载的 addon（含 WebGL 渲染器）。
+      // xterm 5.5 释放 WebGL 渲染器时可能抛 “undefined._isDisposed”，
+      // 若不吞掉会冒泡到 React 卸载流程，导致切换会话时整页白屏。
+      try {
+        term.dispose();
+      } catch {
+        /* ignore renderer teardown errors */
+      }
     };
     // restartTick：会话“启动”后重建 WS 附着到新进程
   }, [session?.id, restartTick]);
