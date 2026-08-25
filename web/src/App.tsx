@@ -16,17 +16,25 @@ export default function App() {
   // 已打开的会话（顶部 tab 展示），按打开顺序排列
   const [openSessions, setOpenSessions] = useState<Session[]>([]);
 
-  // 打开会话：加入 tab 列表（已存在则复用并同步最新信息）并设为当前
-  const openSession = useCallback((s: Session) => {
-    setOpenSessions((prev) => {
-      const idx = prev.findIndex((x) => x.id === s.id);
-      if (idx === -1) return [...prev, s];
-      const next = [...prev];
-      next[idx] = s;
-      return next;
-    });
-    setSelectedSession(s);
-  }, []);
+  // 打开会话：加入 tab 列表（已存在则复用并同步最新信息）并设为当前。
+  // 若该会话属于其他项目（点击跨项目的 tab），自动切回其所属项目。
+  const openSession = useCallback(
+    (s: Session) => {
+      setOpenSessions((prev) => {
+        const idx = prev.findIndex((x) => x.id === s.id);
+        if (idx === -1) return [...prev, s];
+        const next = [...prev];
+        next[idx] = s;
+        return next;
+      });
+      setSelectedProject((cur) => {
+        if (cur && cur.id === s.project_id) return cur;
+        return projects.find((p) => p.id === s.project_id) ?? cur;
+      });
+      setSelectedSession(s);
+    },
+    [projects],
+  );
 
   // 关闭 tab：移除并在需要时切到相邻 tab
   const closeSession = useCallback((id: number) => {
@@ -85,24 +93,40 @@ export default function App() {
     refreshProjects().catch((e) => console.error(e));
   }, [selectedWorkspace, refreshProjects]);
 
-  // 切换项目时清空选中会话与 tab（tab 只展示当前项目下已打开的会话）
+  // 切换项目时只清空当前选中会话；tab 跨项目保留，
+  // 若新项目下已有打开的 tab，则自动选中其中第一个
   useEffect(() => {
-    setSelectedSession(null);
-    setOpenSessions([]);
+    if (!selectedProject) {
+      setSelectedSession(null);
+      return;
+    }
+    setSelectedSession((cur) => {
+      // 当前会话已属于该项目（含点击跨项目 tab 时同时切项目的情况）：保持不变
+      if (cur && cur.project_id === selectedProject.id) return cur;
+      return openSessions.find((s) => s.project_id === selectedProject.id) ?? null;
+    });
+    // openSessions 变化不应重跑本效果（仅项目切换时决定选中）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProject?.id]);
 
-  // 会话列表刷新后同步 tab：更新名称/状态，并移除已删除的会话
-  const syncSessions = useCallback((list: Session[]) => {
+  // 会话列表刷新后同步 tab：更新名称/状态，并移除已删除的会话。
+  // 注意：list 只含“当前刷新项目”的会话，其他项目的 tab 必须原样保留。
+  const syncSessions = useCallback((list: Session[], projectId: number) => {
     setOpenSessions((prev) => {
       const next = prev
-        .map((t) => list.find((s) => s.id === t.id) ?? null)
+        .map((t) => {
+          if (t.project_id !== projectId) return t; // 其他项目的 tab：保留
+          return list.find((s) => s.id === t.id) ?? null; // 本项目：更新或已删除
+        })
         .filter((s): s is Session => s !== null);
       const changed =
-        next.length !== prev.length ||
-        next.some((s, i) => s !== prev[i]);
+        next.length !== prev.length || next.some((s, i) => s !== prev[i]);
       return changed ? next : prev;
     });
-    setSelectedSession((cur) => (cur ? list.find((s) => s.id === cur.id) ?? null : cur));
+    setSelectedSession((cur) => {
+      if (!cur || cur.project_id !== projectId) return cur;
+      return list.find((s) => s.id === cur.id) ?? null;
+    });
   }, []);
 
   const gridColumns = termFull
@@ -120,6 +144,7 @@ export default function App() {
         activeSessionId={selectedSession?.id ?? null}
         onSelectSession={openSession}
         onCloseSession={closeSession}
+        projects={projects}
       />
       <div
         className={`app ${termFull ? 'term-full' : ''}`}

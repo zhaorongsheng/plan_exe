@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, type Session, type Workspace } from '../api';
+import { api, type Project, type Session, type Workspace } from '../api';
 
 interface Props {
   workspaces: Workspace[];
@@ -10,6 +10,7 @@ interface Props {
   activeSessionId: number | null;
   onSelectSession: (s: Session) => void;
   onCloseSession: (id: number) => void;
+  projects: Project[];
 }
 
 /** 顶部工作空间栏：下拉选择 + 新增/改名/删除，右侧为已打开会话的 tab。 */
@@ -22,6 +23,7 @@ export function WorkspaceBar({
   activeSessionId,
   onSelectSession,
   onCloseSession,
+  projects,
 }: Props) {
   const [dialog, setDialog] = useState<null | 'create' | Workspace>(null);
   const [name, setName] = useState('');
@@ -123,27 +125,30 @@ export function WorkspaceBar({
       {/* 已打开会话 tab：固定宽度，名称过长省略，hover 显示全名 */}
       {openSessions.length > 0 && (
         <div className="ws-tabs">
-          {openSessions.map((s) => (
-            <div
-              key={s.id}
-              className={`ws-tab ${s.id === activeSessionId ? 'active' : ''}`}
-              onClick={() => onSelectSession(s)}
-              title={s.name}
-            >
-              <span className={`dot dot-${s.status}`} />
-              <span className="ws-tab-name">{s.name}</span>
-              <button
-                className="ws-tab-close"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCloseSession(s.id);
-                }}
-                title="关闭"
+          {openSessions.map((s) => {
+            const projName = projects.find((p) => p.id === s.project_id)?.name;
+            return (
+              <div
+                key={s.id}
+                className={`ws-tab ${s.id === activeSessionId ? 'active' : ''}`}
+                onClick={() => onSelectSession(s)}
+                title={projName ? `${s.name}（${projName}）` : s.name}
               >
-                ×
-              </button>
-            </div>
-          ))}
+                <span className={`dot dot-${s.status}`} />
+                <span className="ws-tab-name">{s.name}</span>
+                <button
+                  className="ws-tab-close"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCloseSession(s.id);
+                  }}
+                  title="关闭"
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 

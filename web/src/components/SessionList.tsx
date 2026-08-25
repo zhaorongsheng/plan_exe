@@ -9,7 +9,7 @@ interface Props {
   collapsed: boolean;
   onToggleCollapse: () => void;
   onStarted: () => void;
-  onSessionsRefreshed?: (list: Session[]) => void;
+  onSessionsRefreshed?: (list: Session[], projectId: number) => void;
 }
 
 const MODE_LABEL: Record<string, string> = {
@@ -38,7 +38,7 @@ export function SessionList({
     }
     const list = await api.listSessions(project.id);
     setSessions(list);
-    onSessionsRefreshed?.(list); // 同步给顶部 tab，保持状态点/名称最新
+    onSessionsRefreshed?.(list, project.id); // 同步给顶部 tab（仅影响本项目的 tab）
   }, [project, onSessionsRefreshed]);
 
   useEffect(() => {
